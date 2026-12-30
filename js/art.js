@@ -21,6 +21,7 @@ const Art = (() => {
   const xy = (n, i) => [i % n * Z, (i / n | 0) * Z], at = (n, i, h, c = '') => { const [x, y] = xy(n, i); return `<g transform="translate(${x} ${y})"${c}>${h}</g>`; };
   const stone = (n, i, c, k = '') => at(n, i, `<use href="#s${c}"${k ? ` class="${k}"` : ''}/>`);
   const land = (n, i, c, s = 1) => at(n, i, `<rect x="${-7 * s}" y="${-7 * s}" width="${14 * s}" height="${14 * s}" rx="1.5" fill="${c === 1 ? '#1d2022' : '#fbfaf4'}" stroke="${c === 1 ? '#fbfaf4' : '#4a3412'}" stroke-width="${c === 1 ? 0.8 : 1.1}"/>`);
+  const tint = (n, own) => [1, 2].map(c => `<path d="${own.map((o, i) => { const [x, y] = xy(n, i); return o === c ? `M${x - 20} ${y - 20}h40v40h-40z` : ''; }).join('')}" fill="${c === 1 ? '#15181a' : '#fff'}" fill-opacity="${c === 1 ? 0.4 : 0.58}"/>`).join('');   // ganze Flächen einfärben
   const RED = '#c23121';
   const mark = {
     last: (n, i, c) => at(n, i, `<circle r="8" fill="none" stroke="${c === 1 ? '#fff' : '#1d2022'}" stroke-width="2.4"/>`),
@@ -29,6 +30,7 @@ const Art = (() => {
     spot: (n, i) => at(n, i, `<circle r="9" fill="#fbfaf4" stroke="${RED}" stroke-width="3"/>`),
     tip: (n, i) => at(n, i, `<circle r="15" fill="#2c6b41" fill-opacity=".28" stroke="#2c6b41" stroke-width="3.4" class="tip"/>`),
     lib: (n, i) => at(n, i, `<circle r="8.5" fill="#2c6b41" stroke="#fbfaf4" stroke-width="1.6"/>`),
+    pick: (n, i) => at(n, i, '<circle r="14" fill="none" stroke="#1f5fa8" stroke-width="3.4"/>'),
     no: (n, i) => at(n, i, `<path d="M-10-10 10 10M10-10-10 10" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>`),
     dead: (n, i, c) => at(n, i, `<path d="M-7.5-7.5 7.500 7.500M7.500-7.500-7.500 7.500" stroke="${c === 1 ? '#fff' : '#1d2022'}" stroke-width="3" stroke-linecap="round"/>`),
     let: (n, i, t) => at(n, i, `<circle r="13" fill="#e4bb72"/><text y="7" font-size="21" text-anchor="middle" fill="#2b1d05">${t}</text>`),
@@ -37,6 +39,6 @@ const Art = (() => {
   const cross = (n, i) => { const [x, y] = xy(n, i), e = (n - 1) * Z; return `<path d="M0 ${y}H${e}M${x} 0V${e}" stroke="#1f5fa8" stroke-width="2.6" opacity=".7"/>`; };
   const icon = c => `<svg viewBox="-21 -21 42 43" aria-hidden="true"><use href="#s${c}"/></svg>`;
   // ein fertiges Bild ohne Bedienung: Startseite und Lektionskarten
-  function picture(n, b, o = {}) { const p = plate(n, false); return `<svg viewBox="${(o.box || p.box).join(' ')}" aria-hidden="true" class="${o.cls || ''}">${p.svg}${(o.own || []).map((c, i) => c && !b[i] ? land(n, i, c) : '').join('')}${b.map((c, i) => c ? stone(n, i, c) : '').join('')}</svg>`; }
-  return { Z, defs, plate, xy, stone, land, mark, cross, icon, picture };
+  function picture(n, b, o = {}) { const p = plate(n, false), dead = o.dead || []; return `<svg viewBox="${(o.box || p.box).join(' ')}" aria-hidden="true" class="${o.cls || ''}">${p.svg}${o.own ? tint(n, o.own) : ''}${b.map((c, i) => c ? (dead.includes(i) ? `<g opacity=".42">${stone(n, i, c)}</g>` : stone(n, i, c)) : '').join('')}${(o.own || []).map((c, i) => c && (!b[i] || dead.includes(i)) ? land(n, i, c) : '').join('')}</svg>`; }
+  return { Z, defs, plate, xy, stone, land, tint, mark, cross, icon, picture };
 })();

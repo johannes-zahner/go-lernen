@@ -54,7 +54,7 @@ const Learn = (() => {
   function tap(i) {
     const s = L.s, k = kind(s); if (L.st !== 'open' || L.busy) return; L.tips = []; L.msg = '';
     if (k === 'all') {
-      const w = [...s.all].map(x => L.P[x]); if (!w.includes(i)) return note(s.libs ? (L.b[i] ? 'Dort liegt schon ein Stein. Freiheiten sind immer leer.' : 'Dieser Punkt ist keine Freiheit der markierten Steine. Er muss über eine Linie direkt daneben liegen.') : s.put ? 'Das ist keine Ecke. Ganz außen, wo sich zwei Randlinien treffen.' : L.b[i] ? 'Dieser Stein lebt, er gehört zur Mauer.' : 'Dort liegt kein Stein.');
+      const w = [...s.all].map(x => L.P[x]); if (!w.includes(i)) return note(s.no ? s.no : s.libs ? (L.b[i] ? 'Dort liegt schon ein Stein. Freiheiten sind immer leer.' : 'Dieser Punkt ist keine Freiheit der markierten Steine. Er muss über eine Linie direkt daneben liegen.') : s.put ? 'Das ist keine Ecke. Ganz außen, wo sich zwei Randlinien treffen.' : L.b[i] ? 'Dieser Stein lebt, er gehört zur Mauer.' : 'Dort liegt kein Stein.');
       if (L.hit.has(i)) return; L.hit.add(i); if (s.put) put(i, 1); else click(); return L.hit.size === w.length ? good() : draw();
     }
     if (k === 'try') { if (![...s.try].some(x => L.P[x] === i)) return note('Probiere den rot markierten Punkt.'); L.no = [i]; return good(); }
@@ -90,7 +90,7 @@ const Learn = (() => {
     draw();
   }
   function draw(still) {
-    const s = L.s, k = kind(s), own = s.terr || (s.count && L.st === 'good') ? land(L.b, L.n, s.terr || 1) : null, open = L.st === 'open';
+    const s = L.s, k = kind(s), own = s.terr || (s.count && L.st === 'good') ? land(L.b, L.n, s.terr || 1).map((c, i) => s.count || !L.b[i] ? c : 0) : null, open = L.st === 'open';
     const spots = open && k === 'try' ? [...s.try].map(x => L.P[x]) : [], hits = k === 'all' && !s.put ? [...L.hit] : [], lab = {}; [...(s.lab || '')].forEach(x => { const i = L.P[x]; if (!L.b[i]) lab[i] = x.toUpperCase(); });
     BD.draw({ b: L.b, still, last: L.last, turn: open && !L.busy && !['ask', 'info', 'match', 'pass'].includes(k) && !(k === 'all' && !s.put) ? L.me : 0, own, spots, libs: hits.filter(i => !L.b[i]), dead: hits.filter(i => L.b[i]), tips: L.tips, no: L.no, hero: L.hero.filter(i => L.b[i] === L.b0[i]), lab });
     $('.dots').innerHTML = L.l.steps.map((_, i) => `<button data-step="${i}" class="${isOk(L.l, i) ? 'ok' : ''}" ${i === L.si ? 'aria-current="step"' : ''} aria-label="Schritt ${i + 1}${isOk(L.l, i) ? ', geschafft' : ''}"><i></i></button>`).join('');

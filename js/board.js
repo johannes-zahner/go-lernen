@@ -35,12 +35,12 @@ class Board {
     this.b = v.b.slice(); this.over(); this.shade();
   }
   over() {
-    const v = this.v, n = this.n, M = Art.mark, D = new Set(v.dead || []), o = []; if (!v.b) return;
+    const v = this.v, n = this.n, M = Art.mark, D = new Set(v.dead || []), o = []; if (!v.b) return; this.l.under.innerHTML = v.own ? Art.tint(n, v.own) : '';
     if (v.own) v.own.forEach((c, i) => { if (c && (!v.b[i] || D.has(i))) o.push(Art.land(n, i, c)); });
     if (v.soft) v.soft.forEach((x, i) => { if (!v.b[i] && Math.abs(x) > 0.2) o.push(Art.land(n, i, x > 0 ? 1 : 2, 0.35 + Math.abs(x) * 0.65)); });
     D.forEach(i => { if (!v.own || !v.own[i]) o.push(M.dead(n, i, v.b[i])); });
     if (v.last >= 0 && v.b[v.last] && !D.has(v.last)) o.push(M.last(n, v.last, v.b[v.last]));
-    for (const [k, L] of [['atari', v.atari], ['hero', v.hero], ['spot', v.spots], ['lib', v.libs], ['tip', v.tips], ['no', v.no]]) (L || []).forEach(i => o.push(M[k](n, i, v.b[i])));
+    for (const [k, L] of [['atari', v.atari], ['hero', v.hero], ['spot', v.spots], ['lib', v.libs], ['tip', v.tips], ['no', v.no], ['pick', v.pick]]) (L || []).forEach(i => o.push(M[k](n, i, v.b[i])));
     if (v.lab) Object.entries(v.lab).forEach(([i, t]) => o.push(M.let(n, +i, t)));
     if (this.key >= 0) o.push(M.key(n, this.key)); this.l.over.innerHTML = o.join('');
   }
