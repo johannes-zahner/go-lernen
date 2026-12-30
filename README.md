@@ -1,0 +1,38 @@
+# Go
+
+Go lernen und spielen, im Browser auf Laptop, iPad und iPhone.
+
+- **Go lernen:** 13 Lektionen mit 62 Schritten, jede Lektion und jeder Schritt einzeln anwählbar. Der Fortschritt bleibt auf dem Gerät gespeichert.
+- **Spielen:** gegen den Computer (vier Stufen) oder zu zweit an einem Gerät, auf 9×9, 13×13 oder 19×19, mit oder ohne Vorgabe. Dazu Tipps, „Wer führt?“, Züge zurücknehmen, automatische Zählung und Nachspielen der Partie.
+
+## Lokal starten
+
+`index.html` doppelklicken genügt. Um auf iPad oder iPhone im selben WLAN zu testen, im Terminal in diesem Ordner:
+
+    python3 -m http.server 8080
+
+und dort `http://<Name-oder-IP-des-Macs>:8080` öffnen.
+
+## Auf GitHub veröffentlichen
+
+Es muss nichts gebaut werden. Alle Dateien ins Repository legen, dann Settings → Pages → Deploy from a branch → main → / (root). Über „Zum Home-Bildschirm“ wird daraus auf iPad und iPhone eine App, die auch offline läuft.
+
+## Aufbau
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/core.js` | Regeln, Ko, Zählen |
+| `js/ai.js` | Computergegner (Monte-Carlo-Baumsuche), läuft im Hintergrund |
+| `js/lessons.js` | alle Lektionen als Diagramme und Texte |
+| `js/learn.js` | Ablauf des Tutorials |
+| `js/mini.js` | Treppen- und Netzrechner, Gegner beim Fang-Go |
+| `js/app.js`, `js/board.js`, `js/art.js` | Oberfläche, Brett, Zeichnungen |
+| `sw.js` | Offline-Kopie. Kommt eine neue Datei dazu, dort in `FILES` eintragen |
+
+## Tests
+
+    node tests/core.test.js
+    node tests/lessons.test.js
+    node tests/ai.test.js
+
+`lessons.test.js` spielt jede Aufgabe nach. Nach Änderungen an Lektionen immer laufen lassen.
