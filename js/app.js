@@ -43,14 +43,30 @@ const live = t => { $('#live').textContent = t; };
 function sheet(html, x = true) { $('#toast').hidden = true; const s = $('#sheet'); if ($('#ov').hidden) backTo = document.activeElement; s.innerHTML = (x ? '<button class="btn lt sm x" data-do="close">Schließen</button>' : '') + html; $('#ov').hidden = false; s.scrollTop = 0; s.focus(); }
 function closeSheet() { $('#ov').hidden = true; $('#sheet').innerHTML = ''; if (backTo && backTo.isConnected) backTo.focus(); }
 
+/* ---------- ohne Internet: sw.js legt alles auf dem Gerät ab, hier steht, ob es schon so weit ist ---------- */
+const Offline = {
+  st: '',
+  show() { const e = $('#off'); if (e) e.textContent = this.st; },
+  set(t) { this.st = t; this.show(); },
+  async start() {
+    if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+    try {
+      if (!navigator.serviceWorker.controller) this.set('Wird für offline gespeichert …');
+      await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; this.set('Auch ohne Internet spielbar');
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});             // der Browser soll die Kopie nicht von sich aus löschen
+    } catch (e) { this.set(navigator.serviceWorker.controller ? 'Auch ohne Internet spielbar' : ''); }
+  },
+};
+
 /* ---------- Startseite ---------- */
 const DECO = ['...................', '...................', '...O..X...X.OO.....', '..OX.........OX.X..', '..OX..X......OX....', '...................', '..X...........X....', '...................', '..X................', '.........X......O..', '...................', '................O..', '..O................', '...O.........X..O..', '..OXX.........X.OX.', '..OX.X.......XOOX..', '...OX...O..O..XX...', '...................', '...................'];
 function home() {
   S = null; const sv = store.get('save'), can = sv && sv.v === 1 && sv.ph !== 'over', L = Learn.next();
   show(`<div id="home">${Art.picture(19, DECO.join('').split('').map(x => '.XO'.indexOf(x)), { cls: 'deco' })}<div class="txt"><h1>Go</h1><p class="lead">Zwei Farben, ein Brett, eine einfache Frage: Wer umzäunt mehr Land?</p>
-    <div class="bs"><button class="btn" data-do="learn">Go lernen<span class="sv">${L.done ? (L.all ? 'Alle Lektionen geschafft' : `Weiter mit Lektion ${L.i + 1}: ${LESSONS[L.i].name}`) : '13 kurze Lektionen zum Mitspielen'}</span></button>
+    <div class="bs"><button class="btn" data-do="new">Spielen<span class="sv">Gegen den Computer oder zu zweit</span></button>
     ${can ? `<button class="btn lt" data-do="cont">Partie fortsetzen<span class="sv">${esc(sv.players[1].name)} gegen ${esc(sv.players[2].name)}, ${sv.n}×${sv.n}</span></button>` : ''}
-    <div class="two"><button class="btn lt" data-do="new">Spielen</button><button class="btn lt" data-do="rules">Regeln</button></div></div></div></div>`, 'home');
+    <button class="btn lt" data-do="learn">Go lernen<span class="sv">${L.done ? (L.all ? 'Alle Lektionen geschafft' : `Weiter mit Lektion ${L.i + 1}: ${LESSONS[L.i].name}`) : '13 kurze Lektionen zum Mitspielen'}</span></button></div>
+    <p class="sub"><button class="ib" data-do="rules">Regeln</button><span id="off" role="status"></span></p></div></div>`, 'home'); Offline.show();
 }
 
 /* ---------- neue Partie ---------- */

@@ -123,6 +123,5 @@ const Learn = (() => {
 
 /* ---------- Start ---------- */
 $('#defs').innerHTML = Art.defs;
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-home();
+home(); Offline.start();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (BD) keep(); });

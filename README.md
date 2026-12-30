@@ -1,9 +1,10 @@
 # Go
 
-Go lernen und spielen, im Browser auf Laptop, iPad und iPhone.
+Go spielen und lernen, im Browser auf Laptop, iPad und iPhone.
 
-- **Go lernen:** 13 Lektionen mit 62 Schritten, jede Lektion und jeder Schritt einzeln anwählbar. Der Fortschritt bleibt auf dem Gerät gespeichert.
 - **Spielen:** gegen den Computer (vier Stufen) oder zu zweit an einem Gerät, auf 9×9, 13×13 oder 19×19, mit oder ohne Vorgabe. Dazu Tipps, „Wer führt?“, Züge zurücknehmen, automatische Zählung und Nachspielen der Partie.
+- **Go lernen:** 13 Lektionen mit 62 Schritten, jede Lektion und jeder Schritt einzeln anwählbar. Der Fortschritt bleibt auf dem Gerät gespeichert.
+- **Offline:** Nach dem ersten Öffnen liegt das ganze Spiel auf dem Gerät und läuft ohne Internet.
 
 ## Lokal starten
 

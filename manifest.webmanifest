@@ -1,7 +1,7 @@
 {
   "name": "Go",
   "short_name": "Go",
-  "description": "Go lernen und spielen.",
+  "description": "Go spielen und lernen.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
