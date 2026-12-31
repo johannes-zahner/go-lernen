@@ -193,7 +193,14 @@ function AIEngine() {
   }
   function after1(R, p, c) { const B = new Board(); B.copy(R); if (p) B.play(p, c); return PTS.map(x => B.col[x]); }
   function dead(q) { const n = q.n > 13 ? 200 : 400, E = estimate(q, n); return finish(load(q), E.raw, n, q.komi).dead.map(outP); }
-  function run(q) { return q.t === 'move' ? move(q) : q.t === 'dead' ? { d: dead(q) } : { own: estimate(q, q.n > 13 ? 200 : 400).own }; }
-  return { run, move, estimate, dead, search, load, Board, size, inP, outP, playout, count };
+  // a suggestion with what is needed to explain it: who will hold each point if you play there (a), and if the other side does (b)
+  function tip(q) {
+    const r = move({ ...q, lv: 3 }), R = load(q), c = q.cur, o = 3 - c;
+    if (r.i < 0) { const n = q.n > 13 ? 200 : 400, F = finish(R, estimate(q, n).raw, n, q.komi); return { ...r, closed: F.fenced, d: c === 1 ? F.d : -F.d }; }
+    const p = inP(r.i), sims = 1200 * Math.max(1, q.n * q.n / 169), look = (b, cur) => { const A = search({ ...q, b, cur, last: r.i, last2: -1, passed: false, ban: [] }, sims, 700); return PTS.map(x => A.own[x] / A.n); };
+    return { ...r, a: look(after1(R, p, c), o), b: R.legal(p, o) ? look(after1(R, p, o), c) : look(q.b, o) };
+  }
+  function run(q) { return q.t === 'move' ? move(q) : q.t === 'tip' ? tip(q) : q.t === 'dead' ? { d: dead(q) } : { own: estimate(q, q.n > 13 ? 200 : 400).own }; }
+  return { run, move, tip, estimate, dead, search, load, Board, size, inP, outP, playout, count };
 }
 if (typeof module !== 'undefined') module.exports = AIEngine;

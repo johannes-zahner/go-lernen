@@ -62,9 +62,9 @@ const Core = (() => {
     });
     const tot = [0, stones[1] + land[1], stones[2] + land[2] + komi]; return { own, stones, land, tot, d: tot[1] - tot[2] };
   }
-  function region(b, n, dead, i) {                                        // the empty area around a point; t: 1 black, 2 white, 3 both sides touch it, 0 nobody
-    const x = b.slice(); (dead || []).forEach(k => { x[k] = 0; }); if (x[i]) return null; const q = [i], seen = new Set(q); let t = 0;
-    for (let k = 0; k < q.length; k++) for (const j of nb(n)[q[k]]) { if (x[j]) t |= x[j]; else if (!seen.has(j)) { seen.add(j); q.push(j); } } return { q, t };
+  function region(b, n, dead, i) {                                        // the empty area around a point; t: 1 black, 2 white, 3 both sides touch it, 0 nobody; wall: the living stones around it
+    const x = b.slice(); (dead || []).forEach(k => { x[k] = 0; }); if (x[i]) return null; const q = [i], seen = new Set(q), wall = new Set(); let t = 0;
+    for (let k = 0; k < q.length; k++) for (const j of nb(n)[q[k]]) { if (x[j]) { t |= x[j]; wall.add(j); } else if (!seen.has(j)) { seen.add(j); q.push(j); } } return { q, t, wall: [...wall] };
   }
   function act(S, c, a) {
     if (S.ph === 'over') return false; S.id++;

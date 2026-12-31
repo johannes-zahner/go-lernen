@@ -33,7 +33,7 @@ const Learn = (() => {
   }
   function reset() {
     const s = L.s; L.me = s.c || 1; L.G = Core.newGame({ gid: 'l', n: L.n, players: [null, {}, {}] }); L.G.b = L.b0.slice(); L.G.cur = L.me; L.G.pos = [Core.hash(L.b0)]; if (s.ko) L.G.pos.push(Core.hash(Core.place(L.b0, L.n, L.P[s.ko], L.me).b));
-    Object.assign(L, { tk: {}, b: L.G.b, node: s.go, hit: new Set(), st: 'open', msg: '', last: -1, tips: [], no: [], busy: false, left: s.free || 0 }); draw(true);
+    Object.assign(L, { tk: {}, b: L.G.b, node: s.go, hs: s.h, why: '', hit: new Set(), st: 'open', msg: '', last: -1, tips: [], no: [], busy: false, left: s.free || 0 }); draw(true);
   }
   const later = (f, ms = 620) => { const t = L.tk; L.busy = true; TT = setTimeout(() => { if (UI.screen !== 'lesson' || !L || L.tk !== t) return; L.busy = false; f(); }, ms); };
   function put(i, c) { L.G.cur = c; const ok = Core.act(L.G, c, { t: 'play', i }); if (!ok) return null; L.b = L.G.b; L.last = i; const x = L.G.mv[L.G.mv.length - 1].x; click(1 + x); return { x }; }
@@ -52,7 +52,7 @@ const Learn = (() => {
     const m = E.filter(i => Core.nb(L.n)[i].length === 4 && Core.nb(L.n)[i].every(j => !L.b[j])); return (m.length ? m : E)[Math.random() * (m.length || E.length) | 0];
   }
   function tap(i) {
-    const s = L.s, k = kind(s); if (L.st !== 'open' || L.busy) return; L.tips = []; L.msg = '';
+    const s = L.s, k = kind(s); if (L.st !== 'open' || L.busy) return; L.tips = []; L.msg = L.why = '';
     if (k === 'all') {
       const w = [...s.all].map(x => L.P[x]); if (!w.includes(i)) return note(s.no ? s.no : s.libs ? (L.b[i] ? 'Dort liegt schon ein Stein. Freiheiten sind immer leer.' : 'Dieser Punkt ist keine Freiheit der markierten Steine. Er muss über eine Linie direkt daneben liegen.') : s.put ? 'Das ist keine Ecke. Ganz außen, wo sich zwei Randlinien treffen.' : L.b[i] ? 'Dieser Stein lebt, er gehört zur Mauer.' : 'Dort liegt kein Stein.');
       if (L.hit.has(i)) return; L.hit.add(i); if (s.put) put(i, 1); else click(); return L.hit.size === w.length ? good() : draw();
@@ -76,7 +76,7 @@ const Learn = (() => {
     }
     const key = Object.keys(L.node).find(x => L.P[x] === i);              // k === 'go'
     if (key) {
-      const v = L.node[key]; if (!v.go) return good(); draw(); return later(() => { if (v.w) put(L.P[v.w], 3 - L.me); L.node = v.go; L.msg = v.y || ''; draw(); live(L.msg); });
+      const v = L.node[key]; if (!v.go) return good(); draw(); return later(() => { if (v.w) put(L.P[v.w], 3 - L.me); L.node = v.go; L.hs = v.h || ''; L.msg = v.y || ''; draw(); live(L.msg); });
     }
     const bad = L.node === s.go && Object.entries(s.bad || {}).find(([x]) => L.P[x] === i), v = bad ? bad[1] : null, r = v ? v.w : L.node === s.go ? s.else : null; draw();
     if (r && !L.b[L.P[r]]) return later(() => { put(L.P[r], 3 - L.me); fail((v && v.y) || s.el); }); return fail((v && v.y) || s.el);
@@ -87,7 +87,10 @@ const Learn = (() => {
     if (k === 'cap') L.tips = [Mini.capMove(L.b, L.n, 1, 2)];
     if (k === 'chase') { const t = L.hero[0], E = [...Core.group(L.b, L.n, t).lib, ...L.b.map((c, i) => i)], p = E.find(i => { const x = Core.place(L.b, L.n, i, 1); return x && (!x.b[t] || Mini.caught(x.b, L.n, t, false)); }); if (p !== undefined) L.tips = [p]; }
     if (k === 'free') { const E = L.b.map((c, i) => i).filter(i => !L.b[i] && (!s.zone || ZONE[s.zone](i))), st = E.filter(i => Core.stars(L.n).includes(i)); L.tips = [(st.length ? st : E)[0]]; }
-    draw();
+    L.why = s.libs ? 'Dieser Punkt ist leer und liegt auf einer Linie direkt neben den markierten Steinen. Also ist er eine Freiheit.' : L.hs || '';
+    if (k === 'cap' && L.tips[0] >= 0) { const w = Why.tip({ b: L.b, n: L.n, cur: 1 }, { i: L.tips[0] }); if (w && w.kinds[0] !== 'any' && w.kinds[0] !== 'open') L.why = w.t; }
+    if (k === 'chase' && L.tips.length) { const x = Core.place(L.b, L.n, L.tips[0], 1); if (x.cap.length) L.why = 'Das ist die letzte Freiheit. Damit ist Weiß geschlagen.'; else if (L.G.mv.length && Core.group(x.b, L.n, L.hero[0]).lib.length === 1) L.why = 'Damit steht Weiß wieder im Atari und muss weiterlaufen, ohne mehr Luft zu bekommen.'; }
+    draw(); live('Tipp: ' + L.why);
   }
   function draw(still) {
     const s = L.s, k = kind(s), own = s.terr || (s.count && L.st === 'good') ? land(L.b, L.n, s.terr || 1).map((c, i) => s.count || !L.b[i] ? c : 0) : null, open = L.st === 'open';
@@ -101,7 +104,7 @@ const Learn = (() => {
     const nav = (main, cls = '') => `<button class="btn ${cls}" data-les-do="next">${main}</button>`;
     if (L.st === 'good') return `<div class="tx"><div class="fb good"><b>${k === 'info' ? '' : ['Richtig!', 'Genau!', 'Gut gemacht!'][(L.li + L.si) % 3]}</b>${L.msg}</div>${last ? `<p style="margin-top:12px"><b>${done(L.l) ? 'Lektion geschafft.' : 'Das war der letzte Schritt.'}</b>${nl ? ` Als Nächstes: ${nl.name}.` : ''}</p>` : ''}</div><div class="bts"><button class="btn lt" data-les-do="reset">Nochmal</button>${nav(go)}</div>`;
     if (L.st === 'bad') return `<div class="tx"><div class="fb bad"><b>Noch nicht.</b>${L.msg}</div></div><div class="bts"><button class="btn lt" data-les-do="skip">Überspringen</button><button class="btn" data-les-do="reset">Nochmal versuchen</button></div>`;
-    const t = `<div class="tx"><div>${L.node && L.node !== s.go ? L.msg : s.t}</div>${L.msg && !(L.node && L.node !== s.go) ? `<div class="fb" style="margin-top:10px">${L.msg}</div>` : ''}</div>`;
+    const t = `<div class="tx${L.why ? ' hinted' : ''}"><div>${L.node && L.node !== s.go ? L.msg : s.t}</div>${L.why || (L.msg && !(L.node && L.node !== s.go)) ? `<div class="fb" style="margin-top:10px">${L.why || L.msg}</div>` : ''}</div>`;
     if (k === 'info') return t + `<div class="bts">${nav(go)}</div>`;
     if (k === 'ask') return t + `<div class="bts">${s.ask.map((a, i) => `<button class="btn lt" data-ans="${i}">${a}</button>`).join('')}</div>`;
     if (k === 'match') return t + '<div class="bts"><button class="btn" data-les-do="match">Partie starten</button></div>';

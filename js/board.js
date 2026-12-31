@@ -27,7 +27,7 @@ class Board {
     if (lab !== this.lab) { this.lab = lab; const p = Art.plate(this.n, lab); this.box = p.box; this.l.plate.innerHTML = p.svg; this.svg.setAttribute('viewBox', p.box.join(' ')); }
     const s = Math.min(w / this.box[2], h / this.box[3], 2.2); this.cell = s * Art.Z; this.svg.style.width = this.box[2] * s + 'px'; this.svg.style.height = this.box[3] * s + 'px';
   }
-  /* v: b, last, turn (Farbe des Schattensteins oder 0), sel, own, soft (Einschätzung −1…1), dead, atari, spots, tips, libs, no, hero, lab, still (ohne Bewegung) */
+  /* v: b, last, turn (Farbe des Schattensteins oder 0), sel, own, soft (Einschätzung −1…1), dead, atari, spots, tips, libs, no, hero, lab, zone (blau hinterlegt), pick (blau umringt), nums (Nummern der Flächen), still (ohne Bewegung) */
   draw(v) {
     const n = this.n, old = v.still ? null : this.b, D = new Set(v.dead || []); this.v = v; if (v.sel === undefined) v.sel = -1;
     this.l.stones.innerHTML = v.b.map((c, i) => c ? (D.has(i) ? `<g opacity=".42">${Art.stone(n, i, c)}</g>` : Art.stone(n, i, c, old && old[i] !== c ? 'new' : '')) : '').join('');
@@ -40,8 +40,9 @@ class Board {
     if (v.soft) v.soft.forEach((x, i) => { if (!v.b[i] && Math.abs(x) > 0.2) o.push(Art.land(n, i, x > 0 ? 1 : 2, 0.35 + Math.abs(x) * 0.65)); });
     D.forEach(i => { if (!v.own || !v.own[i]) o.push(M.dead(n, i, v.b[i])); });
     if (v.last >= 0 && v.b[v.last] && !D.has(v.last)) o.push(M.last(n, v.last, v.b[v.last]));
-    for (const [k, L] of [['atari', v.atari], ['hero', v.hero], ['spot', v.spots], ['lib', v.libs], ['tip', v.tips], ['no', v.no], ['pick', v.pick]]) (L || []).forEach(i => o.push(M[k](n, i, v.b[i])));
+    for (const [k, L] of [['zone', v.zone], ['atari', v.atari], ['hero', v.hero], ['spot', v.spots], ['lib', v.libs], ['tip', v.tips], ['no', v.no], ['pick', v.pick]]) (L || []).forEach(i => o.push(M[k](n, i, v.b[i])));
     if (v.lab) Object.entries(v.lab).forEach(([i, t]) => o.push(M.let(n, +i, t)));
+    (v.nums || []).forEach(a => o.push(M.num(n, a.i, a.t, a.on)));
     if (this.key >= 0) o.push(M.key(n, this.key)); this.l.over.innerHTML = o.join('');
   }
 }

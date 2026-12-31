@@ -15,6 +15,9 @@ const ids = new Set();
 LESSONS.forEach((L, li) => { check(!ids.has(L.id), L.id, 'doppelte Kennung'); ids.add(L.id); check(L.name && L.sub && L.steps.length, L.id, 'Angaben fehlen'); L.steps.forEach((s, si) => {
   const w = `${li + 1}.${si + 1} ${L.name}`; check(s.t && s.t.length < 420 || s.match || !s.y, w, 'Text fehlt oder ist zu lang: ' + s.t.length);
   const kinds = ['all', 'free', 'go', 'chase', 'try', 'ask', 'pass', 'cap', 'match'].filter(k => s[k] !== undefined); check(kinds.length < 2, w, 'mehrere Aufgaben ' + kinds); if (kinds.length) check(s.y, w, 'Text nach der Lösung fehlt');
+  // zu jedem Tipp gehört ein Grund, auch zu späteren Zügen im Zugbaum
+  if (['all', 'free', 'go', 'chase', 'try', 'cap'].some(k => s[k] !== undefined) && !s.libs) check(s.h && s.h.length < 135, w, 'Grund für den Tipp fehlt oder ist zu lang');
+  { const deep = t => Object.values(t).forEach(v => { if (v.go) { check(v.h && v.h.length < 135, w, 'Grund für den zweiten Zug fehlt'); deep(v.go); } }); if (s.go) deep(s.go); }
   if (s.size) return check(s.zone && s.el, w, 'Bereich fehlt');
   const { N, b, P, mk } = parse(s), me = s.c || 1; check(s.b.every(r => r.length === N), w, 'Diagramm nicht quadratisch: ' + s.b.map(r => r.length));
   Core.groups(b, N).forEach(g => check(g.lib.length, w, 'Gruppe ohne Freiheit'));
@@ -49,5 +52,5 @@ LESSONS.forEach((L, li) => { check(!ids.has(L.id), L.id, 'doppelte Kennung'); id
   }
   if (s.terr || s.count) { const r = Core.score(b, N, [], 6.5); console.log(`  ${w}: schwarz ${r.stones[1]}+${r.land[1]}, weiß ${r.stones[2]}+${r.land[2]}`); }
 }); });
-{ let w = [0, 0, 0]; for (let g = 0; g < 60; g++) for (const sk of [1, 2]) { const N = 7; let b = Array(49).fill(0), c = 1; for (let m = 0; m < 60; m++) { const i = Mini.capMove(b, N, c, c === 2 ? sk : 2), x = Core.place(b, N, i, c); b = x.b; if (x.cap.length) { if (c === 1) w[sk]++; break; } c = 3 - c; } } console.log(`Fang-Go: Stufe 2 schlägt Stufe 1 in ${w[1]}/60, Stufe 2 in ${w[2]}/60`); }
+{ let w = [0, 0, 0]; for (let g = 0; g < 60; g++) for (const sk of [1, 2]) { const N = 7; let b = Array(49).fill(0), c = 1; for (let m = 0; m < 60; m++) { const i = Mini.capMove(b, N, c, c === 2 ? sk : 2); if (i < 0) break; const x = Core.place(b, N, i, c); b = x.b; if (x.cap.length) { if (c === 1) w[sk]++; break; } c = 3 - c; } } console.log(`Fang-Go: Stufe 2 schlägt Stufe 1 in ${w[1]}/60, Stufe 2 in ${w[2]}/60`); }
 console.log(bad ? bad + ' Fehler' : `lessons ok, ${LESSONS.length} Lektionen, ${LESSONS.reduce((a, l) => a + l.steps.length, 0)} Schritte, ${n} Prüfungen`); process.exitCode = bad ? 1 : 0;
